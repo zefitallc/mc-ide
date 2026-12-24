@@ -1,11 +1,14 @@
 /**
- * Встроенная библиотека пиксельных иконок предметов для GUI-студии.
+ * Библиотека предметов для GUI-студии.
  *
- * Каждая иконка — карта 16×16 из символов палитры: точка означает
- * прозрачный пиксель. Из карты собирается canvas 16×16 (и data: URL для
- * превью и сохранения), поэтому в редакторе нет внешних зависимостей и
- * картинки работают офлайн. Идентификатор — имя Material из Bukkit:
- * генератор кода подставляет его в Java-код без догадок.
+ * Основной источник иконок — настоящие текстуры Minecraft: они приходят
+ * из главного процесса (`mcassets:resolve`) как data: URL из клиента
+ * .minecraft, кэша Gradle fabric-loom или выбранного ресурспака.
+ * Нарисованные вручную пиксельные карты 16×16 ниже — запасной вариант,
+ * когда текстуры Minecraft недоступны (нет клиента и ресурспака).
+ *
+ * Идентификатор предмета — имя Material из Bukkit: генератор кода
+ * подставляет его в Java-код без догадок.
  */
 
 export type GuiItemDef = {
@@ -33,6 +36,25 @@ const APPLE_ROWS = [
   "....oddddddo....",
   ".....odddo......",
   "......ooo.......",
+  "................",
+];
+
+const INGOT_ROWS = [
+  "................",
+  "................",
+  "................",
+  "...oooooooooo...",
+  "..owllllccccdo..",
+  ".owlllccccdddeo.",
+  ".olllcccdddeefo.",
+  ".ollccccdddeffo.",
+  ".olcccdddeefffo.",
+  ".occddddeeeffgo.",
+  ".ocddeeeeffgggo.",
+  ".oddeeefffggggo.",
+  "..oeeeeffggggo..",
+  "...oooooooooo...",
+  "................",
   "................",
 ];
 
@@ -96,24 +118,16 @@ export const GUI_ITEMS: GuiItemDef[] = [
       o: "#4a3208", w: "#fff8c4", l: "#ffe680", c: "#ffd23f",
       d: "#f0ad1c", e: "#cf8c10", f: "#a86a0a", g: "#7d4c06",
     },
-    rows: [
-      "................",
-      "................",
-      "................",
-      "...oooooooooo...",
-      "..owllllccccdo..",
-      ".owlllccccdddeo.",
-      ".olllcccdddeefo.",
-      ".ollccccdddeffo.",
-      ".olcccdddeefffo.",
-      ".occddddeeeffgo.",
-      ".ocddeeeeffgggo.",
-      ".oddeeefffggggo.",
-      "..oeeeeffggggo..",
-      "...oooooooooo...",
-      "................",
-      "................",
-    ],
+    rows: INGOT_ROWS,
+  },
+  {
+    id: "IRON_INGOT",
+    label: "Железный слиток",
+    palette: {
+      o: "#2a2f38", w: "#ffffff", l: "#eef2f7", c: "#d5dce6",
+      d: "#b9c2cf", e: "#9aa4b3", f: "#7c8695", g: "#5f6877",
+    },
+    rows: INGOT_ROWS,
   },
   {
     id: "DIAMOND_SWORD",
@@ -160,29 +174,29 @@ export const GUI_ITEMS: GuiItemDef[] = [
     rows: APPLE_ROWS,
   },
   {
-    id: "CHEST",
-    label: "Сундук",
+    id: "CRAFTING_TABLE",
+    label: "Верстак",
     palette: {
-      o: "#2a1a0a", w: "#d9a25a", l: "#c98a45", c: "#b37333",
-      d: "#945a22", e: "#6f4116", f: "#5a3410", g: "#f2c14e", G: "#b8862a",
+      o: "#3a2410", w: "#d9a86a", l: "#c8965a", c: "#b58348",
+      d: "#93653a", g: "#6b451f",
     },
     rows: [
-      "................",
-      "..oooooooooooo..",
-      ".owwllllllllcco.",
-      ".owllllllcccddo.",
-      ".ollllllccccddo.",
-      ".olcccdddeeeeeo.",
-      ".ooooooggggoooo.",
-      ".ollllcggggcllo.",
-      ".ollllcggggcllo.",
-      ".ooooooggggoooo.",
-      ".occcdddeeeeeeo.",
-      ".occdddeeeefffo.",
-      ".oddeeeeffffggo.",
-      ".oooooooooooooo.",
-      "................",
-      "................",
+      "oooooooooooooooo",
+      "owwwlcllcllccddo",
+      "olglglglglglglgo",
+      "oclglglglglglgdo",
+      "olglglglglglglgo",
+      "oclglglglglglgdo",
+      "olglglglglglglgo",
+      "oclglglglglglgdo",
+      "olglglglglglglgo",
+      "oclglglglglglgdo",
+      "olglglglglglglgo",
+      "oclglglglglglgdo",
+      "odggggggggggggdo",
+      "oddcccccccccdddo",
+      "oddddddddddddddo",
+      "oooooooooooooooo",
     ],
   },
   {
@@ -391,10 +405,89 @@ export const GUI_ITEMS: GuiItemDef[] = [
   },
 ];
 
+/* --- Настоящие текстуры Minecraft ---------------------------------------- */
+
+const TEXTURE_CACHE_KEY = "mc-ide.guiItemTextures.v1";
+
+const realDataUrls = new Map<string, string>();
+const realImages = new Map<string, HTMLImageElement>();
+const textureListeners = new Set<() => void>();
+
 const canvasCache = new Map<string, HTMLCanvasElement>();
 const dataUrlCache = new Map<string, string>();
 
-/** Canvas 16×16 с пиксельной иконкой предмета (или null для неизвестного). */
+/** Подписаться на приход настоящих текстур (вернуть отписку). */
+export function onItemTexturesChange(listener: () => void): () => void {
+  textureListeners.add(listener);
+  return () => {
+    textureListeners.delete(listener);
+  };
+}
+
+function notifyTextures(): void {
+  for (const listener of textureListeners) listener();
+}
+
+function saveCachedRealTextures(): void {
+  try {
+    localStorage.setItem(TEXTURE_CACHE_KEY, JSON.stringify(Object.fromEntries(realDataUrls)));
+  } catch {
+    // Переполнение localStorage не критично: текстуры перезагрузятся из Minecraft.
+  }
+}
+
+/**
+ * Применить настоящие текстуры (ключи — имена Material, значения — PNG data: URL).
+ * Их можно сразу показывать в списках, а для canvas картинка декодируется
+ * асинхронно и по готовности вызывает подписчиков.
+ */
+export function applyRealItemTextures(textures: Record<string, string>, persist = true): void {
+  let changed = false;
+  for (const [id, dataUrl] of Object.entries(textures)) {
+    if (!dataUrl || !dataUrl.startsWith("data:image/")) continue;
+    if (realDataUrls.get(id) === dataUrl) continue;
+    realDataUrls.set(id, dataUrl);
+    changed = true;
+    const image = new Image();
+    image.onload = () => {
+      realImages.set(id, image);
+      notifyTextures();
+    };
+    image.src = dataUrl;
+  }
+  if (changed) {
+    if (persist) saveCachedRealTextures();
+    notifyTextures();
+  }
+}
+
+/** Показать текстуры из прошлого сеанса сразу, не дожидаясь главного процесса. */
+export function loadCachedRealTextures(): void {
+  try {
+    const raw = localStorage.getItem(TEXTURE_CACHE_KEY);
+    if (!raw) return;
+    const parsed = JSON.parse(raw) as unknown;
+    if (parsed && typeof parsed === "object") {
+      applyRealItemTextures(parsed as Record<string, string>, false);
+    }
+  } catch {
+    // Битый кэш просто игнорируем.
+  }
+}
+
+/** Загружена ли настоящая текстура для canvas. */
+export function hasRealTexture(id: string): boolean {
+  return realImages.has(id);
+}
+
+/** Источник для отрисовки предмета на canvas: текстура Minecraft или запасная карта. */
+export function itemDrawSource(id: string): CanvasImageSource | null {
+  const image = realImages.get(id);
+  if (image) return image;
+  return itemCanvas(id);
+}
+
+/** Canvas 16×16 с запасной пиксельной иконкой (или null для неизвестного). */
 export function itemCanvas(id: string): HTMLCanvasElement | null {
   const cached = canvasCache.get(id);
   if (cached) return cached;
@@ -419,8 +512,10 @@ export function itemCanvas(id: string): HTMLCanvasElement | null {
   return canvas;
 }
 
-/** PNG-иконка как data: URL (для списков и сохранения). */
+/** PNG-иконка как data: URL: настоящая текстура Minecraft, если есть, иначе запасная. */
 export function itemDataUrl(id: string): string {
+  const real = realDataUrls.get(id);
+  if (real) return real;
   const cached = dataUrlCache.get(id);
   if (cached !== undefined) return cached;
   const canvas = itemCanvas(id);
@@ -434,7 +529,7 @@ export function itemLabel(id: string): string {
   return GUI_ITEMS.find((item) => item.id === id)?.label ?? id;
 }
 
-/** Есть ли такой предмет во встроенной библиотеке. */
+/** Есть ли иконка для предмета: в библиотеке, среди настоящих текстур или запасных карт. */
 export function hasItemIcon(id: string): boolean {
-  return GUI_ITEMS.some((item) => item.id === id);
+  return GUI_ITEMS.some((item) => item.id === id) || realImages.has(id) || realDataUrls.has(id);
 }

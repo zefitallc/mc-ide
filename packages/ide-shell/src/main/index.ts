@@ -54,6 +54,7 @@ import { analyzeJar, decompileJar, scaffoldFromJar, downloadJarFromUrl, download
 import { copyFile } from "node:fs/promises";
 import { searchProjects, getProject, getProjectVersions, getVersion, setModrinthApiBase, getModrinthApiBase } from "./modrinth-service.js";
 import { exportGuiZip, saveGuiExportFile } from "./gui-export-service.js";
+import { pickResourcePack, resolveItemTextures } from "./mcassets-service.js";
 import type {
   CustomSnippet,
   ElementRecord,
@@ -1033,6 +1034,16 @@ handle("gui:exportZip", async ({ defaultName, files, defaultDir }) => {
 
 handle("gui:saveExportFile", async ({ defaultName, content, encoding, defaultDir }) => {
   return await saveGuiExportFile({ defaultName, content, encoding, defaultDir });
+});
+
+// --- GUI-студия: настоящие текстуры Minecraft ------------------------------
+
+handle("mcassets:resolve", async ({ names, packPath }) => {
+  return await resolveItemTextures(names, packPath);
+});
+
+handle("mcassets:pick", async () => {
+  return await pickResourcePack();
 });
 
 // --- Gradle ---------------------------------------------------------------

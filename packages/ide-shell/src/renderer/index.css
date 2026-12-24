@@ -3433,3 +3433,43 @@ body.sidebar-resizing {
   padding: 5px 12px;
   font-size: 12px;
 }
+
+/* Статус текстур предметов в GUI-студии */
+.gui-tex-status {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin-top: 8px;
+  font-size: 10.5px;
+  line-height: 1.4;
+  color: var(--text-faint);
+}
+
+.gui-tex-dot {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  margin-top: 3px;
+  border-radius: 50%;
+  background: var(--success);
+  box-shadow: 0 0 6px color-mix(in srgb, var(--success) 60%, transparent);
+}
+
+.gui-tex-actions {
+  display: flex;
+  gap: 4px;
+  margin-top: 6px;
+}
+
+.gui-tex-actions button {
+  flex: 1;
+  padding: 3px 4px;
+  font-size: 10.5px;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+.gui-tex-actions button:last-child {
+  flex: none;
+  min-width: 26px;
+}

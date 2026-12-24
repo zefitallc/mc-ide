@@ -1,0 +1,463 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>mc-ide — IDE для модов, плагинов и интерфейсов Minecraft</title>
+    <meta
+      name="description"
+      content="mc-ide — автономная среда разработки для Minecraft: Fabric, NeoForge, Paper, Purpur, Folia, Spigot, датапаки и Java-песочница. GUI-студия для рисования интерфейсов, декомпилятор JAR, библиотека Modrinth, локальный сервер и ИИ-помощник."
+    />
+    <meta property="og:title" content="mc-ide — IDE для модов, плагинов и интерфейсов Minecraft" />
+    <meta
+      property="og:description"
+      content="Java + Gradle, подсказки по API игры, GUI-студия с экспортом в код и ZIP, декомпилятор JAR, Modrinth и локальный сервер — в одном приложении."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://zefitallc.github.io/mc-ide/" />
+    <meta property="og:image" content="https://zefitallc.github.io/mc-ide/banner.svg" />
+    <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header class="nav">
+      <div class="container nav-inner">
+        <a class="brand" href="#top"><span class="brand-mark">◈</span> mc-ide</a>
+        <nav class="nav-links" aria-label="Разделы страницы">
+          <a href="#features">Возможности</a>
+          <a href="#studio">GUI-студия</a>
+          <a href="#platforms">Платформы</a>
+          <a href="#install">Установка</a>
+          <a href="#source">Исходники</a>
+        </nav>
+        <div class="nav-actions">
+          <span class="pill" title="Текущая версия">v0.1.18</span>
+          <a class="btn btn-primary btn-sm" href="https://github.com/zefitallc/mc-ide/releases/latest">Скачать</a>
+        </div>
+      </div>
+    </header>
+
+    <main id="top">
+      <!-- Герой -->
+      <section class="hero">
+        <div class="container">
+          <div class="hero-banner">
+            <img
+              src="banner.svg"
+              alt="mc-ide — IDE для модов, плагинов и интерфейсов Minecraft: баннер с панелью серверного меню и пиксельными предметами"
+              width="1280"
+              height="400"
+            />
+          </div>
+          <p class="hero-lead">
+            <strong>mc-ide</strong> — автономная среда разработки для Minecraft в одном окне: моды <strong>Fabric</strong> и
+            <strong>NeoForge</strong>, плагины <strong>Paper / Purpur / Folia / Spigot</strong>, датапаки, учебная
+            <strong>Java-песочница</strong>, встроенный <strong>языковой сервер Java</strong>, локальный тестовый сервер,
+            библиотека <strong>Modrinth</strong>, декомпилятор <strong>JAR</strong>, ИИ-помощник и
+            <strong>GUI-студия</strong> для рисования интерфейсов с экспортом в код и ZIP-архив.
+          </p>
+          <div class="hero-cta">
+            <a class="btn btn-primary btn-lg" href="https://github.com/zefitallc/mc-ide/releases/latest">
+              ⬇ Скачать для Windows · 0.1.18
+            </a>
+            <a class="btn btn-ghost btn-lg" href="https://github.com/zefitallc/mc-ide">Исходный код на GitHub</a>
+            <a class="btn btn-ghost btn-lg" href="https://github.com/zefitallc/mc-ide/blob/main/CHANGELOG.md">История изменений</a>
+          </div>
+          <ul class="hero-stats">
+            <li><b>Windows 10/11</b><span>установщик x64, ~109 МБ</span></li>
+            <li><b>JDK 21</b><span>скачивается автоматически</span></li>
+            <li><b>6 платформ</b><span>Fabric · NeoForge · Paper · Purpur · Folia · Spigot</span></li>
+            <li><b>78 IPC-каналов</b><span>строгий типизированный контракт</span></li>
+            <li><b>0.1.18</b><span>GUI-студия и прокси Modrinth</span></li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- Возможности -->
+      <section id="features" class="section">
+        <div class="container">
+          <p class="eyebrow">Возможности</p>
+          <h2>Всё для разработки под Minecraft — в одном приложении</h2>
+          <p class="section-lead">
+            От идеи и визуального создания проекта до сборки, запуска на локальном сервере и анализа чужих JAR. Интерфейс,
+            подсказки и генераторы — на русском языке.
+          </p>
+
+          <div class="grid cards">
+            <article class="card">
+              <div class="card-icon">🧩</div>
+              <h3>Проекты и платформы</h3>
+              <p>Пошаговый мастер создания проекта с подсказками корректных <code>modId</code>, каталога и пакета.</p>
+              <ul>
+                <li>Fabric и NeoForge — моды с готовым Gradle</li>
+                <li>Paper, Purpur, Folia, Spigot — плагины</li>
+                <li>Датапаки и учебная Java-песочница</li>
+              </ul>
+            </article>
+
+            <article class="card">
+              <div class="card-icon">🖥</div>
+              <h3>Java-редактор с LSP</h3>
+              <p>Monaco и языковой сервер Eclipse JDT LS дают настоящие подсказки, а не просто подсветку.</p>
+              <ul>
+                <li>Автодополнение и подсказки по API игры</li>
+                <li>Переход к определению и диагностика</li>
+                <li>Поиск по проекту и просмотр картинок</li>
+              </ul>
+            </article>
+
+            <article class="card">
+              <div class="card-icon">⚙️</div>
+              <h3>Сборка и запуск</h3>
+              <p>Задачи Gradle (<code>build</code>, <code>runClient</code>, <code>runServer</code>) с выводом в консоль и кнопкой «Стоп».</p>
+              <ul>
+                <li>Интерактивная консоль команд проекта</li>
+                <li>Java-песочница с вводом в программу</li>
+                <li>Блочная и предметная генерация для модов</li>
+              </ul>
+            </article>
+
+            <article class="card">
+              <div class="card-icon">🌐</div>
+              <h3>Локальный сервер плагинов</h3>
+              <p>Paper, Folia или Purpur: ядро скачивается и кэшируется, <code>eula.txt</code> создаётся само.</p>
+              <ul>
+                <li>Список плагинов: размер, включение/отключение</li>
+                <li>Копирование JAR с защитой от перезаписи</li>
+                <li><code>server.properties</code> прямо из IDE</li>
+              </ul>
+            </article>
+
+            <article class="card">
+              <div class="card-icon">🎨</div>
+              <h3>GUI-студия</h3>
+              <p>Отдельная вкладка для рисования интерфейсов Minecraft: меню сервера, панели, кнопки, иконки.</p>
+              <ul>
+                <li>Пиксельный редактор, слои, шаблоны</li>
+                <li>Предметы с настоящими текстурами Minecraft</li>
+                <li>Экспорт в Java, JSON, промпт для ИИ и ZIP с ресурспаком</li>
+              </ul>
+            </article>
+
+            <article class="card">
+              <div class="card-icon">📦</div>
+              <h3>JAR, моды и аддоны</h3>
+              <p>Анализ плагинов и модов, декомпиляция и создание аддона на основе чужого JAR.</p>
+              <ul>
+                <li>Vineflower и CFR с автозагрузкой</li>
+                <li>Скаффолдинг под Paper, Purpur, Folia, Fabric, NeoForge</li>
+                <li>Разбор <code>plugin.yml</code>, <code>fabric.mod.json</code>, <code>mods.toml</code></li>
+              </ul>
+            </article>
+
+            <article class="card">
+              <div class="card-icon">🧭</div>
+              <h3>Библиотека Modrinth</h3>
+              <p>Встроенный браузер модов и плагинов с поиском, фильтрами и страницами проектов.</p>
+              <ul>
+                <li>Прокси <code>modrinth.black</code> для России (или свой адрес)</li>
+                <li>Галерея скриншотов, лицензия, версии</li>
+                <li>Кнопки «Скачать JAR» и «Аддон»</li>
+              </ul>
+            </article>
+
+            <article class="card">
+              <div class="card-icon">🧊</div>
+              <h3>Blockbench</h3>
+              <p>Модели из Blockbench (экспорт Java Block/Item) импортируются в проект вместе с текстурами.</p>
+              <ul>
+                <li>Ссылки переписываются на ресурсы мода</li>
+                <li>Экспорт <code>.bbmodel</code> и открытие в Blockbench</li>
+                <li>Модель не затирается процедурной</li>
+              </ul>
+            </article>
+
+            <article class="card">
+              <div class="card-icon">✨</div>
+              <h3>ИИ-помощник</h3>
+              <p>Панель нейросети с любым OpenAI-совместимым API: OpenAI, OpenRouter, Ollama, LM Studio.</p>
+              <ul>
+                <li>История чата и потоковый ответ</li>
+                <li>Вставка активного файла в вопрос</li>
+                <li>Промпт из GUI-студии — в один клик</li>
+              </ul>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- GUI-студия -->
+      <section id="studio" class="section section-alt">
+        <div class="container">
+          <p class="eyebrow">GUI-студия · главное в 0.1.18</p>
+          <h2>Рисуйте интерфейсы — получайте код, промпт и архив</h2>
+          <p class="section-lead">
+            Отдельная вкладка-конструктор интерфейсов Minecraft. Подходит для серверных меню, панелей, кнопок и декоративных
+            экранов: рисуйте пиксели, расставляйте предметы по слотам и экспортируйте результат в готовый Java-код или
+            ZIP-архив для нейросети и ресурспака.
+          </p>
+
+          <div class="studio-grid">
+            <figure class="studio-shot">
+              <img
+                src="studio.svg"
+                alt="Окно GUI-студии: инструменты слева, холст с серверным меню по центру, свойства слоя и список слоёв справа"
+                width="1200"
+                height="700"
+                loading="lazy"
+              />
+            </figure>
+            <div class="studio-points">
+              <h3>Холст и рисование</h3>
+              <ul>
+                <li><b>Реальные размеры:</b> 176×222 (сундук 9×6), 176×166 (9×3), 256×256, 320×240 и другие; зум 1×–8×.</li>
+                <li><b>Пиксельный слой:</b> карандаш, ластик, заливка, линия, прямоугольник, эллипс, пипетка; палитра Minecraft.</li>
+                <li><b>Фоны:</b> классический сундук, тёмная и светлая панели, свой цвет, прозрачный, картинка.</li>
+              </ul>
+              <h3>Слои и предметы</h3>
+              <ul>
+                <li><b>Текст</b> с кодами <code>&amp;a</code>, <code>&amp;l</code>, цветом, тенью и выравниванием.</li>
+                <li><b>Фигуры</b> с заливкой и рамкой, <b>картинки</b> (выбор файла, drag-and-drop, вставка из буфера).</li>
+                <li>
+                  <b>16 предметов с настоящими текстурами Minecraft</b> (алмаз, изумруд, слитки, меч, яблоки, верстак, книга, зелье,
+                  компас, звезда Незера, самородок, барьер, стрела, часы): берутся из клиента <code>.minecraft</code>, кэша Gradle
+                  <code>fabric-loom</code> или выбранного ресурспака; Material можно ввести вручную.
+                </li>
+                <li>Копирование/вставка, дублирование, порядок слоёв, отмена и повтор, шаблоны интерфейсов, привязка к слотам сундука.</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="grid export-cards">
+            <div class="export-card">
+              <span class="tag">Для нейросети</span>
+              <h3>Готовый промпт</h3>
+              <p>Описание слоёв, JSON-схема и Java-код в одном тексте. Копировать, сохранить или отправить в чат ИИ внутри IDE.</p>
+            </div>
+            <div class="export-card">
+              <span class="tag">Java</span>
+              <h3>Код меню</h3>
+              <p>Класс <code>InventoryHolder</code> + <code>Listener</code> для Bukkit/Paper: слоты, заголовок, lore, заготовки кликов.</p>
+            </div>
+            <div class="export-card">
+              <span class="tag">JSON</span>
+              <h3>Схема mc-ide.gui/v1</h3>
+              <p>Полное машинночитаемое описание: координаты, слоты, Material, цвета и коды.</p>
+            </div>
+            <div class="export-card">
+              <span class="tag">ZIP</span>
+              <h3>Архив с ресурспаком</h3>
+              <p><code>README.md</code>, <code>gui.json</code>, <code>preview.png</code>, <code>texture.png</code>, Java-файл, <code>resourcepack/</code> и <code>images/</code>.</p>
+            </div>
+          </div>
+
+          <div class="code-demo">
+            <div class="code-head">
+              <span class="dots"><i></i><i></i><i></i></span>
+              <span class="file">src/main/java/com/example/gui/ServerMenuGui.java</span>
+              <span>· сгенерировано GUI-студией из JSON-схемы</span>
+            </div>
+            <pre><code><span class="tok-kw">public final class</span> <span class="tok-type">ServerMenuGui</span> <span class="tok-kw">implements</span> <span class="tok-type">InventoryHolder</span>, <span class="tok-type">Listener</span> {
+
+    <span class="tok-kw">public static final</span> <span class="tok-type">String</span> TITLE = ChatColor.translateAlternateColorCodes(<span class="tok-str">'&amp;'</span>, <span class="tok-str">"&amp;f&amp;lСЕРВЕРНОЕ МЕНЮ"</span>);
+    <span class="tok-kw">public static final int</span> ROWS = <span class="tok-num">6</span>;
+    <span class="tok-kw">public static final int</span> SIZE = ROWS * <span class="tok-num">9</span>;
+
+    <span class="tok-kw">public void</span> open(<span class="tok-type">Player</span> player) {
+        <span class="tok-kw">this</span>.inventory = Bukkit.createInventory(<span class="tok-kw">this</span>, SIZE, TITLE);
+        fill(<span class="tok-kw">this</span>.inventory);
+        player.openInventory(<span class="tok-kw">this</span>.inventory);
+    }
+
+    <span class="tok-kw">private void</span> fill(<span class="tok-type">Inventory</span> inventory) {
+        inventory.setItem(<span class="tok-num">10</span>, item(Material.COMPASS, <span class="tok-str">"Играть"</span>, List.of()));
+        inventory.setItem(<span class="tok-num">12</span>, item(Material.GOLD_INGOT, <span class="tok-str">"Магазин"</span>, List.of()));
+        inventory.setItem(<span class="tok-num">14</span>, item(Material.DIAMOND, <span class="tok-str">"Донат"</span>, List.of()));
+        inventory.setItem(<span class="tok-num">16</span>, item(Material.BOOK, <span class="tok-str">"Правила"</span>, List.of()));
+        inventory.setItem(<span class="tok-num">40</span>, item(Material.BARRIER, <span class="tok-str">"Выход"</span>, List.of()));
+    }
+
+    <span class="tok-com">// handleClick(Player, int slot) — заготовки действий для каждого слота</span>
+    <span class="tok-com">// register(JavaPlugin plugin) — регистрация слушателя в onEnable()</span>
+}</code></pre>
+          </div>
+        </div>
+      </section>
+
+      <!-- Платформы -->
+      <section id="platforms" class="section">
+        <div class="container">
+          <p class="eyebrow">Платформы</p>
+          <h2>От мода до серверного плагина</h2>
+          <p class="section-lead">
+            Один и тот же редактор, сборка через Gradle и подсказки по API — для всех типов проектов.
+          </p>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Тип проекта</th>
+                  <th>Что создаётся</th>
+                  <th>Запуск и проверка</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Fabric</td>
+                  <td>
+                    Мод с Fabric Loom, <span class="chip">fabric.mod.json</span>, клиентскими и серверными исходниками,
+                    блоками и предметами.
+                  </td>
+                  <td><code>runClient</code> и сборка прямо из IDE; подключение библиотек через Gradle.</td>
+                </tr>
+                <tr>
+                  <td>NeoForge</td>
+                  <td>
+                    Мод с ModDevGradle, <span class="chip">neoforge.mods.toml</span>, элементами и ресурсами.
+                  </td>
+                  <td>Запуск клиента и сборка задач Gradle.</td>
+                </tr>
+                <tr>
+                  <td>Paper / Purpur / Folia / Spigot</td>
+                  <td>
+                    Плагин с <span class="chip">plugin.yml</span>, зависимостью на API и готовой Gradle-сборкой.
+                  </td>
+                  <td>
+                    Локальный сервер: ядро, EULA, плагины, <code>server.properties</code> — всё из IDE.
+                  </td>
+                </tr>
+                <tr>
+                  <td>Датапак</td>
+                  <td>Структура <span class="chip">data/…</span>, <span class="chip">pack.mcmeta</span>, генераторы <code>mcfunction</code>.</td>
+                  <td>Без Java и Gradle — лёгкий проект из JSON и функций.</td>
+                </tr>
+                <tr>
+                  <td>Java-песочница</td>
+                  <td>Обычный Java-проект с <code>Main.java</code> и панелью «Основы Java».</td>
+                  <td>Сборка и запуск с интерактивным вводом (stdin) и выводом в консоль.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- Установка -->
+      <section id="install" class="section section-alt">
+        <div class="container">
+          <p class="eyebrow">Установка</p>
+          <h2>Три шага до первого проекта</h2>
+          <p class="section-lead">
+            Установщик для Windows 10/11 x64. JDK 21, зависимости Gradle и языковой сервер скачиваются автоматически при
+            первом запуске проекта.
+          </p>
+
+          <ol class="steps">
+            <li>
+              <h3>Скачайте установщик</h3>
+              <p>
+                Файл <code>mc-ide.Setup.0.1.18.exe</code> (~109 МБ) со страницы
+                <a href="https://github.com/zefitallc/mc-ide/releases/latest">релизов</a>.
+              </p>
+            </li>
+            <li>
+              <h3>Установите</h3>
+              <p>
+                Выберите папку (по умолчанию <code>%LOCALAPPDATA%\Programs\mc-ide</code>) — ярлыки появятся на рабочем столе и
+                в меню «Пуск». Поддерживается тихая установка <code>/S /D=путь</code>.
+              </p>
+            </li>
+            <li>
+              <h3>Создайте проект</h3>
+              <p>
+                Выберите платформу в мастере или откройте <strong>GUI-студию</strong>, чтобы нарисовать меню и получить
+                готовый код.
+              </p>
+            </li>
+          </ol>
+
+          <div class="install-note">
+            <div><b>Актуальная версия:</b> 0.1.18 · 25.12.2026 · <a href="https://github.com/zefitallc/mc-ide/releases/tag/v0.1.18">заметки к релизу</a></div>
+            <div><b>SHA-256 установщика:</b> <code>D125DC24A89473546E5CB07E14A4F187358212DD711F465D239092634C9F871B</code></div>
+            <div>
+              <b>Обновления:</b> кнопка «Проверить обновления» в IDE читает <code>version.json</code> и скачивает новый
+              установщик с GitHub Releases, сохраняя настройки в <code>%APPDATA%\mc-ide</code>.
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Исходники -->
+      <section id="source" class="section">
+        <div class="container">
+          <p class="eyebrow">Исходный код</p>
+          <h2>Открытая архитектура на TypeScript и Electron</h2>
+          <p class="section-lead">
+            Монорепозиторий на npm workspaces из четырёх пакетов. Весь доступ к файлам, процессам и сети — в главном процессе;
+            интерфейс общается с ним через типизированный IPC-контракт.
+          </p>
+
+          <div class="source-grid">
+            <div class="panel">
+              <h3>Сборка из исходников</h3>
+              <div class="code-demo">
+                <div class="code-head">
+                  <span class="dots"><i></i><i></i><i></i></span>
+                  <span class="file">терминал · Node.js ≥ 20</span>
+                </div>
+                <pre><code><span class="tok-com"># установка зависимостей</span>
+npm install
+
+<span class="tok-com"># сборка всех пакетов и проверки</span>
+npm run build
+npm run typecheck
+npm run check
+
+<span class="tok-com"># запуск IDE в режиме разработки</span>
+npm run dev
+
+<span class="tok-com"># установщик Windows в packages/ide-shell/dist</span>
+npm run dist</code></pre>
+              </div>
+            </div>
+            <div class="panel">
+              <h3>Пакеты</h3>
+              <ul class="pkg-list">
+                <li><b>@mc-ide/core</b> — типы, каталог загрузчиков и версий, JDK, пути, транслитерация, HTTP и манифесты.</li>
+                <li><b>@mc-ide/generators</b> — генераторы проектов, блоков и предметов, рецептов, ресурсов, заготовок, Blockbench.</li>
+                <li><b>@mc-ide/lsp</b> — запуск и протокол Eclipse JDT LS.</li>
+                <li><b>@mc-ide/ide-shell</b> — Electron: главный процесс (сервисы Gradle, сервера, песочницы, JAR, Modrinth, экспорта GUI) и renderer на React + Monaco.</li>
+              </ul>
+              <div class="chips">
+                <span>Electron 44</span>
+                <span>React 19</span>
+                <span>TypeScript 5.9</span>
+                <span>Vite 7</span>
+                <span>Monaco 0.57</span>
+                <span>zustand 5</span>
+                <span>Eclipse JDT LS</span>
+                <span>Gradle</span>
+                <span>Vineflower / CFR</span>
+                <span>NSIS</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="container footer-inner">
+        <div>© 2026 mc-ide · Сделано с любовью к Minecraft и Java.</div>
+        <div class="footer-links">
+          <a href="https://github.com/zefitallc/mc-ide">GitHub</a>
+          <a href="https://github.com/zefitallc/mc-ide/releases">Releases</a>
+          <a href="https://github.com/zefitallc/mc-ide/blob/main/README.md">README</a>
+          <a href="https://github.com/zefitallc/mc-ide/blob/main/CHANGELOG.md">Changelog</a>
+          <a href="https://github.com/zefitallc/mc-ide/issues">Issues</a>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

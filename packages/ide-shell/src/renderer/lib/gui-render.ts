@@ -5,7 +5,7 @@
  * и текстуру для ресурспака: так то, что видит пользователь, совпадает
  * с тем, что уходит в PNG и ZIP.
  */
-import { itemCanvas } from "./gui-items.js";
+import { itemDrawSource } from "./gui-items.js";
 import type { GuiDesign, GuiElement, GuiRaster } from "./gui-types.js";
 
 export type ImageMap = Map<string, HTMLImageElement>;
@@ -395,7 +395,7 @@ function drawItemElement(
   ctx.save();
   ctx.globalAlpha = element.opacity ?? 1;
   ctx.imageSmoothingEnabled = false;
-  const icon = element.itemId ? itemCanvas(element.itemId) : null;
+  const icon = element.itemId ? itemDrawSource(element.itemId) : null;
   if (icon) {
     ctx.drawImage(icon, element.x, element.y, element.w, element.h);
   } else if (element.label) {

@@ -219,6 +219,14 @@ export type IpcChannels = {
     encoding?: "utf8" | "base64";
     defaultDir?: string;
   };
+  /**
+   * GUI-студия: настоящие текстуры предметов Minecraft (клиент .minecraft,
+   * кэш Gradle fabric-loom или выбранный ресурспак). Возвращает data: URL по
+   * именам Material; чего нет — остаётся на встроенных иконках.
+   */
+  "mcassets:resolve": { names: string[]; packPath?: string };
+  /** Выбрать ZIP/JAR ресурспака или клиента Minecraft с текстурами. */
+  "mcassets:pick": void;
 
   "update:check": void;
   "update:download": { url: string };
@@ -366,6 +374,8 @@ export const IPC_CHANNEL_NAMES = [
 
   "gui:exportZip",
   "gui:saveExportFile",
+  "mcassets:resolve",
+  "mcassets:pick",
 
   "update:check",
   "update:download",
@@ -473,6 +483,12 @@ export type IpcResults = {
 
   "gui:exportZip": { canceled: boolean; savedPath?: string };
   "gui:saveExportFile": { canceled: boolean; savedPath?: string };
+  "mcassets:resolve": {
+    source: "pack" | "minecraft" | "none";
+    label: string;
+    textures: Record<string, string>;
+  };
+  "mcassets:pick": string | null;
 
   "update:check": boolean;
   "update:download": boolean;

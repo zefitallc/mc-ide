@@ -15,7 +15,16 @@ import {
   type PointerEvent as ReactPointerEvent,
 } from "react";
 import { useIdeStore } from "../store.js";
-import { GUI_ITEMS, hasItemIcon, itemDataUrl, itemLabel } from "../lib/gui-items.js";
+import { call } from "../lib/bridge.js";
+import {
+  GUI_ITEMS,
+  applyRealItemTextures,
+  hasItemIcon,
+  itemDataUrl,
+  itemLabel,
+  loadCachedRealTextures,
+  onItemTexturesChange,
+} from "../lib/gui-items.js";
 import {
   CANVAS_PRESETS,
   GUI_TEMPLATES,
@@ -654,6 +663,16 @@ export function GuiStudio() {
   const [exportTab, setExportTab] = useState<GuiExportTab | null>(null);
   const [, setHistoryTick] = useState(0);
   const [imagesRev, setImagesRev] = useState(0);
+  /** Откуда взяты текстуры предметов: Minecraft, ресурспак или встроенные иконки. */
+  const [textureLabel, setTextureLabel] = useState("поиск текстур Minecraft…");
+  const [packPath, setPackPath] = useState<string | null>(() => {
+    try {
+      return localStorage.getItem("mc-ide.guiItemPackPath");
+    } catch {
+      return null;
+    }
+  });
+  const requestedTexturesRef = useRef<Set<string>>(new Set());
 
   const mainCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const overlayRef = useRef<HTMLCanvasElement | null>(null);
@@ -924,6 +943,56 @@ export function GuiStudio() {
     } catch (error) {
       showNotice("error", error instanceof Error ? error.message : String(error));
     }
+  };
+
+  /* --- Настоящие текстуры предметов Minecraft ------------------------------ */
+
+  /** Запросить текстуры у главного процесса (клиент .minecraft, кэш Gradle или ресурспак). */
+  const resolveTextures = async (pack?: string | null, customNames: string[] = []) => {
+    try {
+      const names = [...GUI_ITEMS.map((item) => item.id), ...customNames];
+      const result = await call("mcassets:resolve", {
+        names,
+        packPath: pack ?? undefined,
+      });
+      const found = result.textures ? Object.keys(result.textures).length : 0;
+      if (found > 0) {
+        applyRealItemTextures(result.textures);
+        setTextureLabel(result.source === "pack" ? `ресурспак: ${result.label}` : result.label);
+      } else if (pack) {
+        setTextureLabel(`в «${result.label}» текстур не найдено`);
+      } else {
+        setTextureLabel("встроенные иконки — Minecraft не найден");
+      }
+    } catch {
+      setTextureLabel("встроенные иконки");
+    }
+  };
+
+  const pickResourcePack = async () => {
+    try {
+      const picked: string | null = await call("mcassets:pick");
+      if (!picked) return;
+      try {
+        localStorage.setItem("mc-ide.guiItemPackPath", picked);
+      } catch {
+        // localStorage может быть недоступен — выбор всё равно применится сейчас.
+      }
+      setPackPath(picked);
+      await resolveTextures(picked);
+    } catch (error) {
+      showNotice("error", error instanceof Error ? error.message : String(error));
+    }
+  };
+
+  const useVanillaTextures = async () => {
+    try {
+      localStorage.removeItem("mc-ide.guiItemPackPath");
+    } catch {
+      // ignore
+    }
+    setPackPath(null);
+    await resolveTextures(null);
   };
 
   /* --- Действия со слоями ------------------------------------------------- */
@@ -1296,6 +1365,29 @@ export function GuiStudio() {
   };
 
   /* --- Эффекты ------------------------------------------------------------ */
+
+  // Настоящие текстуры Minecraft: сначала кэш из прошлого сеанса (мгновенно),
+  // затем свежий запрос в главный процесс; приход картинок перерисовывает холст.
+  useEffect(() => {
+    loadCachedRealTextures();
+    const unsubscribe = onItemTexturesChange(() => setImagesRev((version) => version + 1));
+    void resolveTextures(packPath);
+    return unsubscribe;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Предметы с Material вне библиотеки: подгружаем их текстуры по мере появления.
+  useEffect(() => {
+    const missing: string[] = [];
+    for (const element of design.elements) {
+      if (element.type !== "item" || !element.itemId) continue;
+      if (hasItemIcon(element.itemId) || requestedTexturesRef.current.has(element.itemId)) continue;
+      requestedTexturesRef.current.add(element.itemId);
+      missing.push(element.itemId);
+    }
+    if (missing.length > 0) void resolveTextures(packPath, missing);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [design.elements, packPath]);
 
   // Догрузка пиксельного слоя из черновика (PNG читается асинхронно).
   useEffect(() => {
@@ -1793,6 +1885,35 @@ export function GuiStudio() {
                 <img src={itemDataUrl(item.id)} alt={item.label} draggable={false} />
               </button>
             ))}
+          </div>
+          <div
+            className="gui-tex-status"
+            title="Иконки — настоящие текстуры Minecraft: из клиента .minecraft, кэша Gradle (fabric-loom) или выбранного ресурспака. Если их нет рядом, используются встроенные пиксельные иконки."
+          >
+            <span className="gui-tex-dot" />
+            <span>Текстуры: {textureLabel}</span>
+          </div>
+          <div className="gui-tex-actions">
+            <button
+              onClick={() => void pickResourcePack()}
+              title="Выбрать ZIP или JAR ресурспака (или клиент Minecraft) с настоящими текстурами"
+            >
+              Ресурспак…
+            </button>
+            {packPath && (
+              <button
+                onClick={() => void useVanillaTextures()}
+                title="Вернуться к стандартным текстурам установленного Minecraft"
+              >
+                Стандарт
+              </button>
+            )}
+            <button
+              onClick={() => void resolveTextures(packPath)}
+              title="Пересканировать текстуры Minecraft"
+            >
+              ↻
+            </button>
           </div>
           <div className="gui-side-note">
             Выберите предмет и кликните по слоту на холсте — он встанет ровно в ячейку и попадёт в Java-код
