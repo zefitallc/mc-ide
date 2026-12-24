@@ -1,0 +1,43 @@
+{
+  "$schema": "https://raw.githubusercontent.com/electron-userland/electron-builder/master/packages/app-builder-lib/scheme.json",
+  "appId": "dev.mcide.app",
+  "productName": "mc-ide",
+  "directories": {
+    "output": "dist",
+    "buildResources": "build"
+  },
+  "files": [
+    "out/**/*",
+    "package.json",
+    "version.json",
+    "!node_modules/@mc-ide/*/src/**",
+    "!node_modules/@mc-ide/*/scripts/**",
+    "!node_modules/@mc-ide/*/scripts-dist/**",
+    "!node_modules/@mc-ide/*/tsconfig*.json"
+  ],
+  "asarUnpack": [
+    "**/node_modules/@mc-ide/**"
+  ],
+  "publish": {
+    "provider": "generic",
+    "url": "file://localhost/"
+  },
+  "win": {
+    "target": ["nsis"]
+  },
+  "nsis": {
+    "oneClick": false,
+    "perMachine": false,
+    "allowToChangeInstallationDirectory": true,
+    "createDesktopShortcut": true,
+    "shortcutName": "mc-ide"
+  },
+  "mac": {
+    "target": ["dmg"],
+    "category": "public.app-category.developer-tools"
+  },
+  "linux": {
+    "target": ["AppImage"],
+    "category": "Development"
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "outDir": "./scripts-dist",
+    "rootDir": ".",
+    "noEmit": false,
+    // Скрипты лежат вне src, поэтому относительный путь к библиотеке
+    // на этапе компиляции и в готовом файле разный. Ссылаемся на
+    // пакет по имени: Node разрешает самоссылку через exports.
+    // @mc-ide/core намеренно не отображён — он и так находится
+    // в node_modules, а отображение на исходники сломало бы rootDir.
+    "paths": {
+      "@mc-ide/generators": ["./src/index.ts"]
+    }
+  },
+  "include": ["scripts/**/*.ts"]
+}

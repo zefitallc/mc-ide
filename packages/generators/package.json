@@ -1,0 +1,25 @@
+{
+  "name": "@mc-ide/generators",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": "./dist/index.js"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "build:scripts": "tsc -p tsconfig.scripts.json",
+    "check:generate": "npm run build && npm run build:scripts",
+    "check:run": "npm run build && npm run build:scripts && node scripts-dist/scripts/run-client-check.js"
+  },
+  "dependencies": {
+    "@mc-ide/core": "*"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.4",
+    "typescript": "~5.9.3"
+  }
+}

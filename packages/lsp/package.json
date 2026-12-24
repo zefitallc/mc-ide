@@ -1,0 +1,24 @@
+{
+  "name": "@mc-ide/lsp",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": "./dist/index.js"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "build:scripts": "tsc -p tsconfig.scripts.json",
+    "check:lsp": "npm run build && npm run build:scripts"
+  },
+  "dependencies": {
+    "@mc-ide/core": "*"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.4",
+    "typescript": "~5.9.3"
+  }
+}

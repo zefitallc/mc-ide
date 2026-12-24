@@ -1,0 +1,15 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "outDir": "./scripts-dist",
+    "rootDir": ".",
+    "noEmit": false,
+    // Скрипты лежат вне src, поэтому относительный путь к библиотеке
+    // на этапе компиляции и в готовом файле разный. Ссылаемся на
+    // пакет по имени: Node разрешает самоссылку через exports.
+    "paths": {
+      "@mc-ide/lsp": ["./src/index.ts"]
+    }
+  },
+  "include": ["scripts/**/*.ts"]
+}

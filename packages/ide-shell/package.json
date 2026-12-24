@@ -1,0 +1,36 @@
+{
+  "name": "@mc-ide/ide-shell",
+  "version": "0.1.18",
+  "private": true,
+  "type": "module",
+  "main": "./out/main/index.js",
+  "description": "IDE для модов Minecraft: визуальное создание и Java с подсказками по игре",
+  "author": "mc-ide",
+  "scripts": {
+    "dev": "electron-vite dev",
+    "build": "electron-vite build",
+    "start": "electron-vite preview",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "dist": "npm run build && electron-builder"
+  },
+  "dependencies": {
+    "@mc-ide/core": "*",
+    "@mc-ide/generators": "*",
+    "@mc-ide/lsp": "*"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.4",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^5.2.0",
+    "electron": "44.5.1",
+    "electron-builder": "^26.15.3",
+    "electron-vite": "^5.0.0",
+    "monaco-editor": "^0.57.0",
+    "react": "^19.3.0",
+    "react-dom": "^19.3.0",
+    "typescript": "~5.9.3",
+    "vite": "^7.1.14",
+    "zustand": "^5.0.15"
+  }
+}

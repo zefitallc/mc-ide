@@ -1,0 +1,23 @@
+# Зависимости и сборка
+node_modules/
+dist/
+out/
+scripts-dist/
+*.tsbuildinfo
+
+# Установщики и артефакты
+*.exe
+*.blockmap
+latest.yml
+
+# Логи и временные файлы
+*.log
+*.tmp
+.DS_Store
+Thumbs.db
+
+# Локальное состояние IDE и загрузки
+.mcide/
+downloads/
+.vscode/
+.idea/

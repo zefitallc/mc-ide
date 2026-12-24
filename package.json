@@ -1,0 +1,37 @@
+{
+  "name": "mc-ide",
+  "version": "0.1.18",
+  "private": true,
+  "type": "module",
+  "description": "IDE для Minecraft-модов, плагинов, датапаков и аддонов",
+  "workspaces": [
+    "packages/core",
+    "packages/generators",
+    "packages/lsp",
+    "packages/ide-shell"
+  ],
+  "scripts": {
+    "build": "npm run build --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "dev": "npm run dev --workspace @mc-ide/ide-shell",
+    "dist": "npm run build --workspace @mc-ide/ide-shell && npm run dist --workspace @mc-ide/ide-shell",
+    "check": "npm run build && npm run typecheck && npm run check:channels && npm run check:overlays",
+    "check:generate": "npm run check:generate --workspace @mc-ide/generators",
+    "check:channels": "node tools/check-channels.mjs",
+    "check:overlays": "node tools/check-overlays.mjs"
+  },
+  "devDependencies": {
+    "typescript": "~5.9.3"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "allowScripts": {
+    "esbuild@0.25.12": true,
+    "esbuild@0.28.2": true,
+    "@esbuild/win32-x64@0.25.12": true,
+    "@esbuild/win32-x64@0.28.2": true,
+    "electron-winstaller@5.4.0": true,
+    "electron@44.5.1": true
+  }
+}
