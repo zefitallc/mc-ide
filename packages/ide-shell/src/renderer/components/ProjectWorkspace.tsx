@@ -96,6 +96,21 @@ export function ProjectWorkspace() {
   const activeIsImage =
     activeFile !== null && files.find((item) => item.path === activeFile)?.kind === "image";
 
+  /**
+   * «Установить … и перезапустить».
+   *
+   * Ошибку главного процесса (например, установщик не готов) обязательно
+   * показываем уведомлением: раньше вызов шёл в `void call(...)`, и при сбое
+   * кнопка просто «ничего не делала».
+   */
+  const installUpdate = async (path: string) => {
+    try {
+      await call("update:install", { path });
+    } catch (error) {
+      showNotice("error", error instanceof Error ? error.message : String(error));
+    }
+  };
+
   /** Проверка обновлений с понятным итогом: молчаливый «idle» выглядел
    *  как сломанная кнопка — пользователь не видел никакого ответа. */
   const checkUpdates = async () => {
@@ -372,7 +387,8 @@ export function ProjectWorkspace() {
         {updateState.type === "ready" && (
           <button
             className="primary"
-            onClick={() => void call("update:install", { path: updateState.path })}
+            onClick={() => void installUpdate(updateState.path)}
+            title="Запустить установщик: IDE закроется, обновится и откроется снова"
           >
             {updateState.reinstall
               ? `Переустановить${updateState.version ? ` ${updateState.version}` : ""} и перезапустить`

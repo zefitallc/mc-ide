@@ -68,6 +68,17 @@ VIAddVersionKey /LANG=1033 "ProductVersion" "${APP_VERSION}"
 !insertmacro MUI_LANGUAGE "Russian"
 !insertmacro MUI_LANGUAGE "English"
 
+Function .onInit
+  ; Тихая установка/обновление: закрываем оставшиеся процессы mc-ide, иначе
+  ; занятые файлы не дадут заменить старую версию. При автообновлении батник
+  ; уже дождался выхода IDE по PID — это страховка.
+  ${If} ${Silent}
+    nsExec::Exec 'taskkill /IM mc-ide.exe /F /T'
+    Pop $0
+    Sleep 600
+  ${EndIf}
+FunctionEnd
+
 Section "mc-ide" SecInstall
   SectionIn RO
   SetOutPath "$INSTDIR"

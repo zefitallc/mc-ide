@@ -36,8 +36,14 @@ const MANIFEST_ENV = "MC_IDE_UPDATE_MANIFEST";
  */
 const UPDATE_DIR_ENV = "MC_IDE_UPDATE_DIR";
 
-/** Имя установщика, из которого вытаскивается версия. */
-const INSTALLER_NAME = /^mc-ide Setup (\d+(?:\.\d+)+)\.exe$/i;
+/**
+ * Имя установщика, из которого вытаскивается версия.
+ *
+ * GitHub не разрешает пробелы в именах ассетов и заменяет их точками
+ * («mc-ide.Setup.0.1.18.exe»), поэтому принимаем оба варианта написания —
+ * и «mc-ide Setup 0.1.18.exe», и «mc-ide.Setup.0.1.18.exe».
+ */
+const INSTALLER_NAME = /^mc-ide[ .]Setup[ .](\d+(?:\.\d+)+)\.exe$/i;
 
 /** Читает дескриптор: из файла или по http(s), в зависимости от источника. */
 async function readManifest(source: string): Promise<Manifest> {
@@ -251,12 +257,15 @@ export class UpdateService {
 
   /** Скачивает установщик новой версии. */
   async download(url: string): Promise<void> {
+    // Версию запоминаем до перехода в «скачивание», чтобы кнопка
+    // «Установить … и перезапустить» называла нужный номер.
+    const version = this.#state.type === "available" ? this.#state.version : undefined;
     this.#set({ type: "downloading", percent: 0 });
     try {
       const data = await this.#fetchBinary(url);
       const path = join(app.getPath("temp"), `mc-ide-update-${Date.now()}.exe`);
       await writeFile(path, data);
-      this.#set({ type: "ready", path });
+      this.#set({ type: "ready", path, version });
     } catch (error) {
       this.#set({
         type: "error",
@@ -311,12 +320,24 @@ export class UpdateService {
    * Ставит скачанный (или найденный локально) установщик и перезапускает
    * приложение.
    *
-   * Установщик нельзя запускать до выхода приложения, а из умирающего
-   * процесса не дождаться конца установки. Поэтому в %TEMP% пишется
-   * ASCII-батник, который переживает смерть приложения: ждёт выхода,
-   * ставит молча (/S) в тот же каталог, откуда работала версия, запускает
-   * новую и подчищает файлы. Пути передаются аргументами: содержимое
-   * батника ASCII, кириллица в cmd-файлах читается как OEM и портится.
+   * Установщик нельзя запускать до выхода приложения: файлы ещё заняты, и
+   * NSIS не сможет их заменить. Поэтому в %TEMP% пишется ASCII-батник,
+   * который переживает смерть приложения и:
+   *  1. ждёт завершения именно этого процесса по PID (до ~60 секунд), а не
+   *     фиксированные две секунды — IDE с Gradle и языковым сервером может
+   *     закрываться дольше, и раньше «Установить и перезапустить» запускало
+   *     установщик поверх ещё работающей версии;
+   *  2. на всякий случай добивает оставшийся процесс (`taskkill /PID … /F` —
+   *     без /T: батник сам является потомком процесса IDE, и дерево процессов
+   *     убило бы его до запуска установщика) и ждёт, пока файлы освободятся;
+   *  3. ставит установщик молча (/S) в реальный каталог установки из ключа
+   *     деинсталляции (пользователь мог сменить папку при установке);
+   *  4. запускает новую версию и подчищает установщик и сам батник.
+   *
+   * Ход обновления пишется в %TEMP%\mc-ide-update.log — если что-то пошло не
+   * так, по нему видно, на каком шаге и с каким кодом всё остановилось.
+   * Пути и PID передаются аргументами: содержимое батника ASCII, кириллица в
+   * cmd-файлах читается как OEM и портится.
    */
   quitAndInstall(path: string): void {
     // Renderer не выбирает, что исполнять: запускается только тот файл,
@@ -326,9 +347,12 @@ export class UpdateService {
     }
     const exePath = app.getPath("exe");
     const exeDir = dirname(exePath);
+    const exeName = basename(exePath);
     const script = [
       "@echo off",
-      "ping -n 3 127.0.0.1 >nul",
+      "setlocal",
+      'set "LOG=%TEMP%\\mc-ide-update.log"',
+      'echo [%DATE% %TIME%] start update >> "%LOG%"',
       'set "INSTALLDIR=%~2"',
       // Реальный каталог установки NSIS пишет в ключ деинсталляции:
       // пользователь мог сменить каталог при первой установке.
@@ -337,17 +361,58 @@ export class UpdateService {
         " ^| findstr /i \"InstallLocation\"') do set \"INSTALLDIR=%%b\"",
       'if "%INSTALLDIR%"=="" set "INSTALLDIR=%~2"',
       'if "%INSTALLDIR:~-1%"=="\\" set "INSTALLDIR=%INSTALLDIR:~0,-1%"',
+      'echo install dir: "%INSTALLDIR%" >> "%LOG%"',
+      // Ждём, пока завершится процесс IDE, из которого запущено обновление.
+      // Список процессов пишем в файл, а не в конвейер `tasklist | find`:
+      // в скрытом отсоединённом cmd конвейер иногда оставляет find висеть,
+      // и обновление застревало до перезагрузки.
+      'set "WAITFILE=%TEMP%\\mc-ide-wait-%~3.tmp"',
+      "set tries=0",
+      ":wait_exit",
+      'tasklist /FI "PID eq %~3" /NH > "%WAITFILE%" 2>nul',
+      'find " %~3 " "%WAITFILE%" >nul 2>nul',
+      "if errorlevel 1 goto wait_done",
+      "set /a tries+=1",
+      "if %tries% GEQ 60 goto wait_done",
+      "ping -n 2 127.0.0.1 >nul",
+      "goto wait_exit",
+      ":wait_done",
+      // Если IDE так и не закрылась за отведённое время — завершаем только сам
+      // процесс, БЕЗ /T: этот батник — тоже потомок процесса IDE, и
+      // `taskkill /PID … /T` убил бы сам себя до запуска установщика.
+      "taskkill /PID %~3 /F >nul 2>nul",
+      // Ждём, пока система отпустит файлы завершённого процесса.
+      "set tries=0",
+      ":settle",
+      'tasklist /FI "PID eq %~3" /NH > "%WAITFILE%" 2>nul',
+      'find " %~3 " "%WAITFILE%" >nul 2>nul',
+      "if errorlevel 1 goto wait_released",
+      "set /a tries+=1",
+      "if %tries% GEQ 15 goto wait_released",
+      "ping -n 2 127.0.0.1 >nul",
+      "goto settle",
+      ":wait_released",
+      'del "%WAITFILE%" >nul 2>nul',
+      ":install",
+      'echo [%TIME%] running installer: "%~1" /S /D=%INSTALLDIR% >> "%LOG%"',
+      'ping -n 2 127.0.0.1 >nul',
       '"%~1" /S /D=%INSTALLDIR%',
-      `start "" "%INSTALLDIR%\\${basename(exePath)}"`,
-      'del "%~1"',
-      'del "%~f0"',
+      'echo installer exit code: %ERRORLEVEL% >> "%LOG%"',
+      'ping -n 2 127.0.0.1 >nul',
+      'if exist "%INSTALLDIR%\\' + exeName + '" (',
+      '  echo [%TIME%] starting ' + exeName + ' >> "%LOG%"',
+      '  start "" "%INSTALLDIR%\\' + exeName + '"',
+      ")",
+      'ping -n 3 127.0.0.1 >nul',
+      'del "%~1" >nul 2>nul',
+      'del "%~f0" >nul 2>nul',
       "",
     ].join("\r\n");
 
     const batchPath = join(app.getPath("temp"), `mc-ide-update-${Date.now()}.cmd`);
     void writeFile(batchPath, script, "utf8")
       .then(() => {
-        spawn("cmd.exe", ["/d", "/c", batchPath, path, exeDir], {
+        spawn("cmd.exe", ["/d", "/c", batchPath, path, exeDir, String(process.pid)], {
           detached: true,
           stdio: "ignore",
           windowsHide: true,
