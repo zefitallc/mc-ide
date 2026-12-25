@@ -168,6 +168,15 @@ export async function analyzeJar(jarPath: string): Promise<JarAnalysis> {
   };
 }
 
+/** User-Agent с реальной версией приложения, а не зашитой строкой. */
+function userAgent(): string {
+  try {
+    return `mc-ide/${app.getVersion()}`;
+  } catch {
+    return "mc-ide";
+  }
+}
+
 function getToolsDir(): string {
   try {
     const base = app?.getPath ? app.getPath("userData") : join(process.env.APPDATA || process.env.HOME || process.cwd(), "mc-ide");
@@ -181,7 +190,7 @@ export function downloadFile(url: string, dest: string): Promise<void> {
   return new Promise((resolve, reject) => {
     const client = url.startsWith("https") ? https : http;
     const file = createWriteStream(dest);
-    const request = client.get(url, { headers: { "User-Agent": "mc-ide/0.1.16" } }, (response) => {
+    const request = client.get(url, { headers: { "User-Agent": userAgent() } }, (response) => {
       if (response.statusCode && response.statusCode >= 300 && response.statusCode < 400 && response.headers.location) {
         try { file.close(); } catch {}
         downloadFile(response.headers.location, dest).then(resolve).catch(reject);
@@ -300,7 +309,7 @@ export async function downloadJarFromModrinth(projectId: string, versionId?: str
     if (versionId) {
       const vUrl = `https://api.modrinth.com/v2/version/${versionId}`;
       const res = await new Promise<string>((resolve, reject) => {
-        https.get(vUrl, { headers: { "User-Agent": "mc-ide/0.1.15" } }, (resp) => {
+        https.get(vUrl, { headers: { "User-Agent": userAgent() } }, (resp) => {
           let data = "";
           resp.on("data", (d) => (data += d));
           resp.on("end", () => resolve(data));
@@ -319,7 +328,7 @@ export async function downloadJarFromModrinth(projectId: string, versionId?: str
     } else if (projectId) {
       const vUrl = `https://api.modrinth.com/v2/project/${projectId}/version?featured=true`;
       const res = await new Promise<string>((resolve, reject) => {
-        https.get(vUrl, { headers: { "User-Agent": "mc-ide/0.1.15" } }, (resp) => {
+        https.get(vUrl, { headers: { "User-Agent": userAgent() } }, (resp) => {
           let data = "";
           resp.on("data", (d) => (data += d));
           resp.on("end", () => resolve(data));

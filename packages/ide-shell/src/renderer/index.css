@@ -3473,3 +3473,13 @@ body.sidebar-resizing {
   flex: none;
   min-width: 26px;
 }
+
+.gui-side-title-sub {
+  margin-top: 16px;
+  color: var(--text-dim);
+}
+
+.gui-side-title-sub .gui-side-count {
+  color: #ffd88a;
+  background: color-mix(in srgb, #ffd88a 16%, transparent);
+}

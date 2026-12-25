@@ -6,8 +6,16 @@
  * поэтому результат удобно сравнивать, править руками и отдавать
  * нейросети как техническое задание.
  */
+import { bukkitMaterial, isCustomItem, itemLabel } from "./gui-items.js";
 import { findTitleElement, slotOfElement, type GuiDesign, type GuiElement } from "./gui-types.js";
 import { hexToMcCode, toLegacyText } from "./gui-render.js";
+
+/** Подпись предмета для описаний: у своих иконок — название и базовый Material. */
+function itemMaterialNote(itemId: string): string {
+  const material = bukkitMaterial(itemId || "STONE");
+  if (isCustomItem(itemId)) return `своя иконка «${itemLabel(itemId)}» → Material.${material}`;
+  return `\`${itemId || "STONE"}\` (Material.${material})`;
+}
 
 export type GuiExportOptions = {
   packageName: string;
@@ -223,7 +231,10 @@ function elementToSpec(
     base.image = image?.path ?? null;
     base.fileName = element.fileName ?? null;
   } else if (element.type === "item") {
-    base.material = element.itemId ?? "STONE";
+    const iconId = element.itemId ?? "STONE";
+    base.material = bukkitMaterial(iconId);
+    base.iconId = iconId;
+    if (isCustomItem(iconId)) base.customIcon = true;
     base.label = element.label ?? element.name;
     base.legacyLabel = /(?:&|§)[0-9a-fk-or]/i.test(element.label ?? "")
       ? element.label
@@ -299,7 +310,7 @@ function describeElement(design: GuiDesign, element: GuiElement, images: Collect
   if (element.type === "item") {
     const slot = slotOfElement(design, element);
     const parts = [
-      `предмет \`${element.itemId ?? "STONE"}\` (Material.${element.itemId ?? "STONE"})`,
+      `предмет ${itemMaterialNote(element.itemId ?? "STONE")}`,
       slot ? `слот ${slot.index} (col ${slot.col}, row ${slot.row})` : "вне сетки слотов",
       `подпись «${element.label ?? element.name}»`,
     ];
@@ -427,7 +438,12 @@ function collectItemRows(design: GuiDesign): {
       .filter((text) => slotOfElement(design, text)?.index === slot.index)
       .map((text) => toLegacyText(text));
     // Верхний предмет в том же слоте перекрывает нижний — как в игре.
-    bySlot.set(slot.index, { slot: slot.index, material: element.itemId ?? "STONE", label, lore });
+    bySlot.set(slot.index, {
+      slot: slot.index,
+      material: bukkitMaterial(element.itemId ?? "STONE"),
+      label,
+      lore,
+    });
   }
   const rows = Array.from(bySlot.values()).sort((a, b) => a.slot - b.slot);
   return { rows, unslotted };
@@ -442,7 +458,7 @@ function layerComment(design: GuiDesign, element: GuiElement, titleId: string | 
   if (element.type === "item") {
     const slot = slotOfElement(design, element);
     const where = slot ? `слот ${slot.index} (col ${slot.col}, row ${slot.row})` : "вне сетки слотов";
-    return `[item] ${element.name}: ${element.itemId ?? "STONE"} → ${where}, подпись «${commentSafe(element.label ?? element.name)}»`;
+    return `[item] ${element.name}: ${itemMaterialNote(element.itemId ?? "STONE")} → ${where}, подпись «${commentSafe(element.label ?? element.name)}»`;
   }
   if (element.type === "image") {
     return `[image] ${element.name}: ${commentSafe(element.fileName ?? "image.png")} @ ${rect} — оформление, накладывается ресурспаком/клиентом`;
@@ -519,7 +535,7 @@ function generateJava(design: GuiDesign, options: GuiExportOptions, images: Coll
   }
   for (const element of unslotted) {
     fillLines.push(
-      `        // Вне сетки слотов: «${commentSafe(element.name)}» (${element.x}, ${element.y}) — Material.${element.itemId ?? "STONE"}`,
+      `        // Вне сетки слотов: «${commentSafe(element.name)}» (${element.x}, ${element.y}) — Material.${bukkitMaterial(element.itemId ?? "STONE")}`,
     );
   }
 

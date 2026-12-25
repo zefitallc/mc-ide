@@ -2,9 +2,18 @@
  * Клиент Modrinth API для встроенного браузера библиотеки.
  */
 import https from "node:https";
+import { app } from "electron";
 
 let apiBase = process.env.MC_IDE_MODRINTH_API || "https://api.modrinth.com/v2";
-const USER_AGENT = "mc-ide/0.1.16";
+
+/** User-Agent с реальной версией приложения, а не зашитой строкой. */
+function userAgent(): string {
+  try {
+    return `mc-ide/${app.getVersion()}`;
+  } catch {
+    return "mc-ide";
+  }
+}
 
 export function setModrinthApiBase(base: string) {
   if (!base) return;
@@ -22,7 +31,7 @@ function request<T>(path: string): Promise<T> {
       url,
       {
         headers: {
-          "User-Agent": USER_AGENT,
+          "User-Agent": userAgent(),
           Accept: "application/json",
         },
       },

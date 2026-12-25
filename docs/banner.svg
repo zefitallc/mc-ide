@@ -47,7 +47,7 @@
     </g>
     <text x="148" y="102" font-family="'Segoe UI', Arial, sans-serif" font-size="64" font-weight="800" fill="#ffffff" letter-spacing="-1">mc-ide</text>
     <rect x="366" y="66" width="86" height="30" rx="15" fill="#16304f" stroke="#2f6fb8" stroke-width="1.2"/>
-    <text x="409" y="86" text-anchor="middle" font-family="'Segoe UI', Arial, sans-serif" font-size="14" font-weight="700" fill="#8ec8ff">v0.1.18</text>
+    <text x="409" y="86" text-anchor="middle" font-family="'Segoe UI', Arial, sans-serif" font-size="14" font-weight="700" fill="#8ec8ff">v0.1.19</text>
 
     <text x="60" y="148" font-family="'Segoe UI', Arial, sans-serif" font-size="24" font-weight="600" fill="#d7e4fb">IDE для модов, плагинов и интерфейсов Minecraft</text>
     <text x="60" y="182" font-family="'Segoe UI', Arial, sans-serif" font-size="16" fill="#93a9cc">Java, Gradle, подсказки по API игры и визуальные инструменты.</text>
@@ -60,7 +60,7 @@
     <!-- Строка состояния как в IDE -->
     <rect x="60" y="344" width="560" height="30" rx="6" fill="#111a2c" stroke="#22324f" stroke-width="1"/>
     <circle cx="80" cy="359" r="5" fill="#4ade80"/>
-    <text x="94" y="364" font-family="Consolas, 'Courier New', monospace" font-size="13" fill="#8fb3e0">Java LSP: готов  ·  Gradle: 0.1.18  ·  GUI-студия</text>
+    <text x="94" y="364" font-family="Consolas, 'Courier New', monospace" font-size="13" fill="#8fb3e0">Java LSP: готов  ·  Gradle: 0.1.19  ·  GUI-студия</text>
 
     <!-- Панель меню -->
     <g filter="url(#panelShadow)">

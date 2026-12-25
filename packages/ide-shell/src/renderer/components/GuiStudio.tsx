@@ -24,7 +24,11 @@ import {
   itemLabel,
   loadCachedRealTextures,
   onItemTexturesChange,
+  type GuiItemDef,
 } from "../lib/gui-items.js";
+
+const VANILLA_ITEMS = GUI_ITEMS.filter((item) => !item.custom);
+const ECONOMY_ITEMS = GUI_ITEMS.filter((item) => item.custom);
 import {
   CANVAS_PRESETS,
   GUI_TEMPLATES,
@@ -950,7 +954,8 @@ export function GuiStudio() {
   /** Запросить текстуры у главного процесса (клиент .minecraft, кэш Gradle или ресурспак). */
   const resolveTextures = async (pack?: string | null, customNames: string[] = []) => {
     try {
-      const names = [...GUI_ITEMS.map((item) => item.id), ...customNames];
+      // Свои иконки («Экономика») не ищем в Minecraft — они всегда рисуются из карт.
+      const names = [...VANILLA_ITEMS.map((item) => item.id), ...customNames];
       const result = await call("mcassets:resolve", {
         names,
         packPath: pack ?? undefined,
@@ -1670,6 +1675,25 @@ export function GuiStudio() {
 
   /* --- Разметка ----------------------------------------------------------- */
 
+  /** Кнопка предмета в палитре: обычные предметы и оригинальные иконки «Экономика». */
+  const renderItemButton = (item: GuiItemDef) => (
+    <button
+      key={item.id}
+      className={tool === "item" && activeItem === item.id ? "gui-item-btn active" : "gui-item-btn"}
+      title={
+        item.custom
+          ? `${item.label} — своя иконка, в Java: Material.${item.baseMaterial ?? item.id}`
+          : `${item.label} (${item.id}) — текстура Minecraft`
+      }
+      onClick={() => {
+        setActiveItem(item.id);
+        setTool("item");
+      }}
+    >
+      <img src={itemDataUrl(item.id)} alt={item.label} draggable={false} />
+    </button>
+  );
+
   const cursor =
     tool === "select"
       ? "default"
@@ -1869,22 +1893,21 @@ export function GuiStudio() {
           </label>
 
           <div className="gui-side-title">
-            Предметы <span className="gui-side-count">{GUI_ITEMS.length}</span>
+            Предметы <span className="gui-side-count">{VANILLA_ITEMS.length}</span>
           </div>
           <div className="gui-item-grid">
-            {GUI_ITEMS.map((item) => (
-              <button
-                key={item.id}
-                className={tool === "item" && activeItem === item.id ? "gui-item-btn active" : "gui-item-btn"}
-                title={`${item.label} (${item.id})`}
-                onClick={() => {
-                  setActiveItem(item.id);
-                  setTool("item");
-                }}
-              >
-                <img src={itemDataUrl(item.id)} alt={item.label} draggable={false} />
-              </button>
-            ))}
+            {VANILLA_ITEMS.map((item) => renderItemButton(item))}
+          </div>
+
+          <div className="gui-side-title gui-side-title-sub">
+            Экономика <span className="gui-side-count">{ECONOMY_ITEMS.length}</span>
+          </div>
+          <div className="gui-item-grid">
+            {ECONOMY_ITEMS.map((item) => renderItemButton(item))}
+          </div>
+          <div className="gui-side-note">
+            Оригинальные иконки для экономических меню: монеты, купюры, карта, сейф, магазин, кошелёк.
+            В Java-коде подставляется базовый Material (GOLD_NUGGET, PAPER, EMERALD…).
           </div>
           <div
             className="gui-tex-status"

@@ -12,12 +12,20 @@
  */
 
 export type GuiItemDef = {
-  /** Имя Material из Bukkit/Paper. */
+  /** Имя Material из Bukkit/Paper (для своих иконок — идентификатор иконки). */
   id: string;
   /** Название для интерфейса. */
   label: string;
   palette: Record<string, string>;
   rows: string[];
+  /**
+   * Своя оригинальная иконка (например, «Экономика»): её нет среди текстур
+   * Minecraft, поэтому рисуется всегда из пиксельной карты, а в Java-коде
+   * заменяется на базовый Material из baseMaterial.
+   */
+  custom?: boolean;
+  /** Material Bukkit для генерации кода у своей иконки (GOLD_NUGGET, PAPER…). */
+  baseMaterial?: string;
 };
 
 const APPLE_ROWS = [
@@ -403,6 +411,233 @@ export const GUI_ITEMS: GuiItemDef[] = [
       "................",
     ],
   },
+
+  // --- Оригинальные иконки «Экономика» (нарисованы для mc-ide, не из Minecraft) ---
+  {
+    id: "COIN_GOLD",
+    label: "Золотая монета",
+    custom: true,
+    baseMaterial: "GOLD_NUGGET",
+    palette: { o: "#3a2205", l: "#ffe680", c: "#ffd23f", d: "#e0a51a", e: "#a86a0a", f: "#ffe066", w: "#fffbe0" },
+    rows: [
+      ".....ooooo......",
+      "...ooolllooo....",
+      "..oolllfllloo...",
+      ".oolwwfffffloo..",
+      ".olwffefefccdo..",
+      "oolwfffwfcccdoo.",
+      "ollfefwwwcecddo.",
+      "olfffwwwwwcccdo.",
+      "ollfefwwwcecddo.",
+      "oolffccwccccdoo.",
+      ".olfccececccdo..",
+      ".oolcccccccdoo..",
+      "..oodddcdddoo...",
+      "...ooodddooo....",
+      ".....ooooo......",
+      "................",
+    ],
+  },
+  {
+    id: "COIN_SILVER",
+    label: "Серебряная монета",
+    custom: true,
+    baseMaterial: "IRON_NUGGET",
+    palette: { o: "#1f2732", l: "#ffffff", c: "#dde5ee", d: "#9fb0c4", e: "#6c7d92", f: "#eef3f9", w: "#ffffff" },
+    rows: [
+      ".....ooooo......",
+      "...ooolllooo....",
+      "..oolllfllloo...",
+      ".oolwwfffffloo..",
+      ".olwffefefccdo..",
+      "oolwfffwfcccdoo.",
+      "ollfefwwwcecddo.",
+      "olfffwwwwwcccdo.",
+      "ollfefwwwcecddo.",
+      "oolffccwccccdoo.",
+      ".olfccececccdo..",
+      ".oolcccccccdoo..",
+      "..oodddcdddoo...",
+      "...ooodddooo....",
+      ".....ooooo......",
+      "................",
+    ],
+  },
+  {
+    id: "COIN_COPPER",
+    label: "Медная монета",
+    custom: true,
+    baseMaterial: "COPPER_INGOT",
+    palette: { o: "#3a1d0c", l: "#ffc79a", c: "#e8945a", d: "#b8683a", e: "#7d4322", f: "#f0a36a", w: "#ffe6cc" },
+    rows: [
+      ".....ooooo......",
+      "...ooolllooo....",
+      "..oolllfllloo...",
+      ".oolwwfffffloo..",
+      ".olwffefefccdo..",
+      "oolwfffwfcccdoo.",
+      "ollfefwwwcecddo.",
+      "olfffwwwwwcccdo.",
+      "ollfefwwwcecddo.",
+      "oolffccwccccdoo.",
+      ".olfccececccdo..",
+      ".oolcccccccdoo..",
+      "..oodddcdddoo...",
+      "...ooodddooo....",
+      ".....ooooo......",
+      "................",
+    ],
+  },
+  {
+    id: "BANKNOTE",
+    label: "Банкнота",
+    custom: true,
+    baseMaterial: "PAPER",
+    palette: { o: "#0b2b16", d: "#125226", g: "#1c6b34", c: "#2a9a4c", l: "#3fbf62", w: "#d9ffe2", y: "#ffd23f", O: "#7a5310" },
+    rows: [
+      "................",
+      "................",
+      "..oooooooooooo..",
+      ".gggggggggggggd.",
+      ".glgcccOccccgld.",
+      ".glcwOyyyOlwcld.",
+      ".glclyywyyllcld.",
+      ".glcOywyyyOlcld.",
+      ".glclyyyyyllcld.",
+      ".glclOyyycllcld.",
+      ".glcgllOlllgcld.",
+      ".gldccccccccdld.",
+      ".gddddddddddddd.",
+      "..oooooooooooo..",
+      "................",
+      "................",
+    ],
+  },
+  {
+    id: "CASH_STACK",
+    label: "Пачка купюр",
+    custom: true,
+    baseMaterial: "PAPER",
+    palette: { o: "#0b2b16", w: "#d9ffe2", l: "#3fbf62", c: "#2a9a4c", g: "#1c6b34", d: "#125226", B: "#7a5310", y: "#ffd23f" },
+    rows: [
+      "................",
+      "................",
+      "..ooooBBBBoooo..",
+      ".gwwwwByyBwwwwd.",
+      ".gllllBwwBlllld.",
+      ".gccccByyBccccd.",
+      ".gllllByyBlllld.",
+      ".gllllByyBlllld.",
+      ".gccccByyBccccd.",
+      ".gllllBwwBlllld.",
+      ".gllllByyBlllld.",
+      ".gggggByyBggggd.",
+      ".gddddByyBddddd.",
+      "..ooooBBBBoooo..",
+      "................",
+      "................",
+    ],
+  },
+  {
+    id: "CREDIT_CARD",
+    label: "Банковская карта",
+    custom: true,
+    baseMaterial: "PAPER",
+    palette: { o: "#0b1730", l: "#5b95f0", b: "#2f6fd6", d: "#1f4ea8", k: "#16213a", Y: "#b8862a", w: "#eaf2ff" },
+    rows: [
+      "................",
+      "................",
+      "................",
+      "................",
+      ".oooooooooooooo.",
+      "ollllllllllllllo",
+      "ookkkkkkkkkkkkoo",
+      "ookkkkkkkkkkkkoo",
+      "obbbbbbbbbbbbbbo",
+      "obYYYYbbbbbbbbbo",
+      "obYYYYbbwbwbwbbo",
+      "odYYYYddwdwdwddo",
+      ".oooooooooooooo.",
+      "................",
+      "................",
+      "................",
+    ],
+  },
+  {
+    id: "SAFE",
+    label: "Сейф",
+    custom: true,
+    baseMaterial: "IRON_BLOCK",
+    palette: { o: "#14181f", k: "#1f2733", d: "#3a4454", m: "#5c6879", l: "#8b98ad", y: "#ffd23f", Y: "#b8862a" },
+    rows: [
+      "................",
+      "..oooooooooooo..",
+      ".ollllllllllllo.",
+      ".olmmmmmmmmmmdo.",
+      ".oldddddddmmmdo.",
+      ".oldkykykdmomdo.",
+      ".oldykooydmlmdo.",
+      ".oldkolYodmlmdo.",
+      ".oldykYkydmlmdo.",
+      ".oldkykykdmlmdo.",
+      ".oldkkkkkdmomdo.",
+      ".omdddddddmmmdo.",
+      ".oddddddddddddo.",
+      "..oooooooooooo..",
+      "...kk......kk...",
+      "................",
+    ],
+  },
+  {
+    id: "SHOP",
+    label: "Магазин",
+    custom: true,
+    baseMaterial: "EMERALD",
+    palette: { o: "#2a1608", r: "#d9414a", w: "#f5f1e6", d: "#b02f38", c: "#8a5528", l: "#b9773f", y: "#ffd23f", g: "#3fbf6a" },
+    rows: [
+      "................",
+      "..oooooooooooo..",
+      ".oooooooooooooo.",
+      ".orrwwrrwwrrwwo.",
+      ".orrwwrrwwrrwwo.",
+      ".oddwwddwwddwwo.",
+      "..o.o.o.o.o.o...",
+      "...oooooooooo...",
+      "..ocyyyccwgcco..",
+      "..olywyllggllo..",
+      "..olyyyllggllo..",
+      "..occcccccccco..",
+      "...oooooooooo...",
+      ".....o....o.....",
+      "....ooo..ooo....",
+      "................",
+    ],
+  },
+  {
+    id: "WALLET",
+    label: "Кошелёк",
+    custom: true,
+    baseMaterial: "BUNDLE",
+    palette: { o: "#2a1808", d: "#7a4a20", c: "#a06a35", l: "#c4864a", w: "#e8c9a0", Y: "#b8862a", g: "#3fbf62" },
+    rows: [
+      "................",
+      "................",
+      "................",
+      "................",
+      "..oooooooooooo..",
+      ".occcccccccccco.",
+      ".olwlwlwlwllllo.",
+      ".olllllll.ooYo..",
+      ".olggggllocYwYo.",
+      ".olgggglloddYdo.",
+      ".olggggll.oooo..",
+      ".oddddddddddddo.",
+      "..oooooooooooo..",
+      "................",
+      "................",
+      "................",
+    ],
+  },
 ];
 
 /* --- Настоящие текстуры Minecraft ---------------------------------------- */
@@ -527,6 +762,21 @@ export function itemDataUrl(id: string): string {
 /** Название предмета по имени Material. */
 export function itemLabel(id: string): string {
   return GUI_ITEMS.find((item) => item.id === id)?.label ?? id;
+}
+
+/** Своя ли иконка (оригинальная, не из текстур Minecraft). */
+export function isCustomItem(id: string): boolean {
+  return GUI_ITEMS.find((item) => item.id === id)?.custom === true;
+}
+
+/**
+ * Material Bukkit для генерации Java-кода: у своих иконок («Экономика»)
+ * берётся базовый предмет (GOLD_NUGGET, PAPER…), остальные — как есть.
+ */
+export function bukkitMaterial(id: string): string {
+  const def = GUI_ITEMS.find((item) => item.id === id);
+  if (def?.baseMaterial) return def.baseMaterial;
+  return id;
 }
 
 /** Есть ли иконка для предмета: в библиотеке, среди настоящих текстур или запасных карт. */

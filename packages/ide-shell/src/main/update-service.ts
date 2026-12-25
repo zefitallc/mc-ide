@@ -2,18 +2,22 @@
  * Сервис обновлений: проверка наличия новой версии, скачивание установщика
  * и перезапуск приложения.
  *
- * Дескриптор новой версии — файл `version.json` с полями `version` и
- * `url`. Источников два, в порядке приоритета:
+ * Откуда берётся информация о новой версии (в порядке приоритета):
  *
- *  - переменная окружения MC_IDE_UPDATE_MANIFEST — путь к файлу или
- *    http(s)-адрес. Нужна, чтобы проверить обновление на локальной
- *    сборке, не выкладывая релиз наружу;
- *  - `version.json` рядом с приложением — обычный случай, файл попадает
- *    в сборку через electron-builder.
+ *  1. переменная окружения MC_IDE_UPDATE_MANIFEST — файл или http(s)-адрес
+ *     с полями version/url; нужна для проверки обновления на локальной
+ *     сборке, не выкладывая релиз наружу;
+ *  2. **GitHub Releases API** — последний опубликованный релиз репозитория
+ *     (тег `vX.Y.Z` и установщик среди ассетов). Это основной источник:
+ *     вшитый в приложение `version.json` статичен и новые версии сам по
+ *     себе никогда не покажет;
+ *  3. `version.json` рядом с приложением — запасной вариант, если GitHub
+ *     недоступен (нет сети, лимит запросов API).
  *
- * Если версия в дескрипторе больше текущей — обновление есть. В дальнейшем
- * этот же сервис можно переключить на GitHub Releases API, не меняя
- * сигнатуры методов.
+ * Если версия из источника больше текущей (`app.getVersion()`) — обновление
+ * доступно и его можно скачать. Локальный установщик в папке загрузок
+ * используется только когда новых версий в сети нет: иначе старый
+ * установщик «переустановки» перекрывал бы свежий релиз с GitHub.
  */
 import { readFile, readdir, writeFile } from "node:fs/promises";
 import { basename, dirname, isAbsolute, join, resolve } from "node:path";
@@ -26,6 +30,59 @@ import { rememberUpdateDir, readUpdateDir } from "./settings.js";
 type Manifest = { version: string; url: string };
 
 const MANIFEST_ENV = "MC_IDE_UPDATE_MANIFEST";
+const GITHUB_REPO = "zefitallc/mc-ide";
+const GITHUB_LATEST_API = `https://api.github.com/repos/${GITHUB_REPO}/releases/latest`;
+
+function userAgent(): string {
+  try {
+    return `mc-ide/${app.getVersion()}`;
+  } catch {
+    return "mc-ide";
+  }
+}
+
+/**
+ * Последний релиз с GitHub: тег `vX.Y.Z` и ссылка на установщик из ассетов.
+ * Черновики и предрелизы пропускаются — обновление должно быть стабильным.
+ */
+async function readGithubLatestRelease(): Promise<Manifest> {
+  const response = await fetch(GITHUB_LATEST_API, {
+    headers: {
+      Accept: "application/vnd.github+json",
+      "User-Agent": userAgent(),
+    },
+  });
+  if (!response.ok) {
+    throw new Error(`GitHub API ответил ${response.status}`);
+  }
+  const release = (await response.json()) as {
+    tag_name?: string;
+    draft?: boolean;
+    prerelease?: boolean;
+    assets?: Array<{ name?: string; browser_download_url?: string }>;
+  };
+  if (release.draft || release.prerelease) {
+    throw new Error("Последний релиз на GitHub — черновик или предрелиз.");
+  }
+  const version = String(release.tag_name ?? "").replace(/^v/i, "");
+  if (!/^\d+(?:\.\d+)+$/.test(version)) {
+    throw new Error("У релиза на GitHub нераспознанный тег версии.");
+  }
+  const assets = (release.assets ?? []).filter(
+    (asset): asset is { name: string; browser_download_url: string } =>
+      typeof asset.name === "string" &&
+      typeof asset.browser_download_url === "string" &&
+      /\.exe$/i.test(asset.name),
+  );
+  const installer =
+    assets.find((asset) => /setup/i.test(asset.name)) ??
+    assets.find((asset) => new RegExp(version.replace(/\./g, "\\.") + "\\.exe$", "i").test(asset.name)) ??
+    assets[0];
+  if (!installer) {
+    throw new Error("В последнем релизе GitHub нет exe-установщика.");
+  }
+  return { version, url: installer.browser_download_url };
+}
 
 /**
  * Папка с установщиками, названная пользователем явно.
@@ -106,8 +163,38 @@ export class UpdateService {
     this.#set({ type: "checking" });
     const current = app.getVersion();
 
-    // Локальный установщик новее текущей версии — случай «на компе лежит
-    // свежий exe»: скачивание не нужно, можно ставить сразу.
+    // 1. Сначала спрашиваем сеть: сначала переопределение окружения, затем
+    //    последний релиз GitHub, затем вшитый version.json как запасной.
+    //    Недоступный источник — не ошибка: просто пробуем следующий.
+    const remoteSources: Array<() => Promise<Manifest>> = [];
+    const override = process.env[MANIFEST_ENV];
+    if (override) remoteSources.push(() => readManifest(override));
+    remoteSources.push(readGithubLatestRelease);
+    for (const source of this.#manifestSources()) {
+      if (source === override) continue;
+      remoteSources.push(() => readManifest(source));
+    }
+
+    let remote: Manifest | null = null;
+    for (const load of remoteSources) {
+      try {
+        remote = await load();
+        break;
+      } catch {
+        // Источник недоступен — пробуем следующий.
+      }
+    }
+
+    // На GitHub (или в дескрипторе) есть версия новее текущей — предлагаем
+    // скачать именно её, даже если рядом на диске лежит старый установщик.
+    if (remote && this.#compare(remote.version, current) > 0) {
+      this.#set({ type: "available", version: remote.version, url: remote.url });
+      return;
+    }
+
+    // 2. Новее в сети ничего нет — смотрим локальные установщики:
+    //    «свежий exe в загрузках» ставится сразу, без скачивания, а
+    //    установщик той же версии предлагает переустановку.
     const local = await this.#findLocalInstaller(current);
     if (local) {
       this.#set({
@@ -119,22 +206,7 @@ export class UpdateService {
       return;
     }
 
-    // Отсутствие дескриптора — не поломка приложения, а отсутствие
-    // обновлений: сообщать об этом в интерфейсе незачем.
-    for (const source of this.#manifestSources()) {
-      let manifest: Manifest;
-      try {
-        manifest = await readManifest(source);
-      } catch {
-        continue; // Источник недоступен — пробуем следующий.
-      }
-      this.#set(
-        this.#compare(manifest.version, current) > 0
-          ? { type: "available", version: manifest.version, url: manifest.url }
-          : { type: "idle" },
-      );
-      return;
-    }
+    // 3. Ни новых версий, ни установщиков — обновлений нет.
     this.#set({ type: "idle" });
   }
 
@@ -353,13 +425,17 @@ export class UpdateService {
       "setlocal",
       'set "LOG=%TEMP%\\mc-ide-update.log"',
       'echo [%DATE% %TIME%] start update >> "%LOG%"',
-      'set "INSTALLDIR=%~2"',
-      // Реальный каталог установки NSIS пишет в ключ деинсталляции:
-      // пользователь мог сменить каталог при первой установке.
+      'set "INSTALLDIR="',
+      // Реальный каталог установки NSIS пишет в ключ деинсталляции: сначала
+      // ключ `mc-ide` (наши сборки), затем ключ по GUID (старые сборки
+      // electron-builder), и только потом — папка запущенного exe.
       'for /f "tokens=2,*" %%a in (' +
         "'reg query \"HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\mc-ide\" /v InstallLocation 2^>nul" +
         " ^| findstr /i \"InstallLocation\"') do set \"INSTALLDIR=%%b\"",
-      'if "%INSTALLDIR%"=="" set "INSTALLDIR=%~2"',
+      'if not defined INSTALLDIR for /f "tokens=2,*" %%a in (' +
+        "'reg query \"HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\52a724c7-b8c6-5f50-8d53-90dcef26fcce\" /v InstallLocation 2^>nul" +
+        " ^| findstr /i \"InstallLocation\"') do set \"INSTALLDIR=%%b\"",
+      'if not defined INSTALLDIR set "INSTALLDIR=%~2"',
       'if "%INSTALLDIR:~-1%"=="\\" set "INSTALLDIR=%INSTALLDIR:~0,-1%"',
       'echo install dir: "%INSTALLDIR%" >> "%LOG%"',
       // Ждём, пока завершится процесс IDE, из которого запущено обновление.

@@ -1,6 +1,6 @@
 {
   "name": "mc-ide",
-  "version": "0.1.18",
+  "version": "0.1.19",
   "private": true,
   "type": "module",
   "description": "IDE для Minecraft-модов, плагинов, датапаков и аддонов",

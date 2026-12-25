@@ -69,14 +69,18 @@ VIAddVersionKey /LANG=1033 "ProductVersion" "${APP_VERSION}"
 !insertmacro MUI_LANGUAGE "English"
 
 Function .onInit
-  ; Тихая установка/обновление: закрываем оставшиеся процессы mc-ide, иначе
-  ; занятые файлы не дадут заменить старую версию. При автообновлении батник
-  ; уже дождался выхода IDE по PID — это страховка.
-  ${If} ${Silent}
-    nsExec::Exec 'taskkill /IM mc-ide.exe /F /T'
-    Pop $0
-    Sleep 600
-  ${EndIf}
+  ; Перед установкой закрываем запущенный mc-ide — и в тихом режиме, и при
+  ; обычном запуске установщика из GitHub. Иначе занятые файлы (mc-ide.exe,
+  ; resources\app.asar, DLL Electron) дают десятки ошибок «Error opening file
+  ; for writing» при установке поверх работающей IDE.
+  ; Сначала просим закрыться штатно (WM_CLOSE), затем добиваем оставшиеся
+  ; процессы, чтобы установщик мог заменить файлы.
+  nsExec::Exec 'taskkill /IM mc-ide.exe'
+  Pop $0
+  Sleep 1500
+  nsExec::Exec 'taskkill /IM mc-ide.exe /F /T'
+  Pop $0
+  Sleep 400
 FunctionEnd
 
 Section "mc-ide" SecInstall
